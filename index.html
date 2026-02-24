@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bike Setup Visual Comparison</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #f4f4f4;
+  }
+  h1 {
+    margin-bottom: 10px;
+  }
+  .container {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+  }
+  .controls {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  }
+  .controls label {
+    display: block;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .controls input {
+    width: 100%;
+  }
+  svg {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+  }
+  .legend {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .color-a { color: #0077ff; }
+  .color-b { color: #ff3366; }
+</style>
+</head>
+<body>
+<h1>Bike Setup Visual Comparison</h1>
+
+<div class="container">
+  <div class="controls">
+    <h3>Setup A</h3>
+    <label>Stack (mm)<input type="number" id="stackA" value="580"></label>
+    <label>Reach (mm)<input type="number" id="reachA" value="390"></label>
+    <label>Head Tube Angle (°)<input type="number" id="htaA" value="73"></label>
+    <label>Stem Length (mm)<input type="number" id="stemA" value="110"></label>
+    <label>Stem Angle (°)<input type="number" id="stemAngleA" value="6"></label>
+    <label>Headset Spacers (mm)<input type="number" id="spacersA" value="20"></label>
+    <label>Handlebar Reach (mm)<input type="number" id="barReachA" value="80"></label>
+
+    <h3 style="margin-top:20px;">Setup B</h3>
+    <label>Stack (mm)<input type="number" id="stackB" value="600"></label>
+    <label>Reach (mm)<input type="number" id="reachB" value="400"></label>
+    <label>Head Tube Angle (°)<input type="number" id="htaB" value="72.5"></label>
+    <label>Stem Length (mm)<input type="number" id="stemB" value="100"></label>
+    <label>Stem Angle (°)<input type="number" id="stemAngleB" value="6"></label>
+    <label>Headset Spacers (mm)<input type="number" id="spacersB" value="10"></label>
+    <label>Handlebar Reach (mm)<input type="number" id="barReachB" value="75"></label>
+  </div>
+
+  <svg id="canvas" width="900" height="600"></svg>
+</div>
+
+<script>
+const svg = document.getElementById('canvas');
+const scale = 0.5; // visual scale
+const originX = 200;
+const originY = 500;
+
+function drawSetup(prefix, color) {
+  const stack = parseFloat(document.getElementById('stack' + prefix).value);
+  const reach = parseFloat(document.getElementById('reach' + prefix).value);
+  const hta = parseFloat(document.getElementById('hta' + prefix).value);
+  const stem = parseFloat(document.getElementById('stem' + prefix).value);
+  const stemAngle = parseFloat(document.getElementById('stemAngle' + prefix).value);
+  const spacers = parseFloat(document.getElementById('spacers' + prefix).value);
+  const barReach = parseFloat(document.getElementById('barReach' + prefix).value);
+
+  const headX = originX + reach * scale;
+  const headY = originY - stack * scale;
+
+  const spacerY = headY - spacers * scale;
+
+  const stemRad = (stemAngle) * Math.PI / 180;
+  const stemX = headX + stem * scale * Math.cos(stemRad);
+  const stemY = spacerY - stem * scale * Math.sin(stemRad);
+
+  const barX = stemX + barReach * scale;
+  const barY = stemY;
+
+  // Draw head tube point
+  drawCircle(headX, headY, color);
+
+  // Draw spacers line
+  drawLine(headX, headY, headX, spacerY, color);
+
+  // Draw stem
+  drawLine(headX, spacerY, stemX, stemY, color);
+
+  // Draw handlebar reach
+  drawLine(stemX, stemY, barX, barY, color);
+}
+
+function drawLine(x1, y1, x2, y2, color) {
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  line.setAttribute("x1", x1);
+  line.setAttribute("y1", y1);
+  line.setAttribute("x2", x2);
+  line.setAttribute("y2", y2);
+  line.setAttribute("stroke", color);
+  line.setAttribute("stroke-width", 3);
+  svg.appendChild(line);
+}
+
+function drawCircle(cx, cy, color) {
+  const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  circle.setAttribute("cx", cx);
+  circle.setAttribute("cy", cy);
+  circle.setAttribute("r", 6);
+  circle.setAttribute("fill", color);
+  svg.appendChild(circle);
+}
+
+function render() {
+  svg.innerHTML = '';
+  drawSetup('A', '#0077ff');
+  drawSetup('B', '#ff3366');
+}
+
+Array.from(document.querySelectorAll('input')).forEach(input => {
+  input.addEventListener('input', render);
+});
+
+render();
+</script>
+
+<div class="legend">
+  <span class="color-a">■ Setup A</span>
+  &nbsp;&nbsp;
+  <span class="color-b">■ Setup B</span>
+</div>
+
+</body>
+</html>
